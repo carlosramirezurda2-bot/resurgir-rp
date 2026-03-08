@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUEGO - RESURGIR RP</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #scanner {
+            width: 300px;
+            height: 300px;
+            border: 2px solid #00ff41;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #scanner::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.8);
+            box-shadow: 0 0 15px #00ff41;
+            animation: scan 2s infinite ease-in-out;
+        }
+
+        @keyframes scan {
+            0% { top: 10%; }
+            50% { top: 90%; }
+            100% { top: 10%; }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            letter-spacing: 5px;
+            margin: 10px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+
+        .status-box {
+            border: 1px solid #00ff41;
+            padding: 15px 30px;
+            background: rgba(0, 255, 65, 0.05);
+            text-align: center;
+        }
+
+        #timer {
+            font-size: 3rem;
+            margin: 15px 0;
+        }
+
+        .warning-text {
+            color: #ff0000;
+            font-weight: bold;
+            text-transform: uppercase;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.3; }
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #600;
+            color: white;
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title">JUEGO - RESURGIR RP</div>
+    
+    <div id="scanner">
+        <div style="font-size: 0.8rem; text-align: center;">ESCANEANDO<br>PRESENCIA...</div>
+    </div>
+
+    <div class="status-box">
+        <div>TIEMPO DE CONEXIÓN</div>
+        <div id="timer">00:00:00</div>
+        <div id="msg" class="warning-text">MANTÉN EL FOCO O SERÁS ELIMINADO</div>
+    </div>
+
+    <div id="overlay">
+        <h1 style="font-size: 5rem;">SISTEMA CAÍDO</h1>
+        <p id="death-reason" style="font-size: 1.5rem;"></p>
+        <button onclick="location.reload()" style="padding: 15px 30px; cursor: pointer; background: white; border: none; font-weight: bold;">REINTENTAR ACCESO</button>
+    </div>
+
+    <script>
+        let seconds = 0;
+        let isAlive = true;
+        const timerElement = document.getElementById('timer');
+        const overlay = document.getElementById('overlay');
+        const reasonElement = document.getElementById('death-reason');
+
+        // Formatear tiempo
+        function updateTimer() {
+            if(!isAlive) return;
+            seconds++;
+            let hrs = Math.floor(seconds / 3600);
+            let mins = Math.floor((seconds - (hrs * 3600)) / 60);
+            let secs = seconds % 60;
+            timerElement.innerText = 
+                `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        const clock = setInterval(updateTimer, 1000);
+
+        function gameOver(reason) {
+            if(!isAlive) return;
+            isAlive = false;
+            clearInterval(clock);
+            reasonElement.innerText = "CAUSA: " + reason;
+            overlay.style.display = "flex";
+        }
+
+        // --- SISTEMA DE DETECCIÓN ---
+
+        // 1. Si el usuario cambia de pestaña o minimiza
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) gameOver("PÉRDIDA DE CONTACTO VISUAL");
+        });
+
+        // 2. Si el usuario hace clic fuera de la ventana (pierde el foco)
+        window.addEventListener("blur", () => {
+            gameOver("DISTRACCIÓN EXTERNA DETECTADA");
+        });
+
+        // 3. Si el ratón sale de la pantalla (intento de escape)
+        document.addEventListener("mouseleave", () => {
+            gameOver("INTENTO DE DESERCIÓN");
+        });
+
+        // 4. Bloquear clic derecho para evitar trampas
+        document.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    </script>
+</body>
+</html>
